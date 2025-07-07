@@ -1,0 +1,6 @@
+{
+  "author" : "Kae",
+  "description" : "Allows pants to offset the hitbox with an offsets {top = 0, bottom = 0} parameter",
+  "friendlyName" : "Poly Height",
+  "name" : "PolyHeight"
+}

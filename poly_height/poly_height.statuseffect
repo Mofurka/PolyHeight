@@ -1,0 +1,4 @@
+{
+  "name" : "poly_height",
+  "scripts" : ["poly_height_effect.lua"]
+}
