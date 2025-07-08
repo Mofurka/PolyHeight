@@ -1,26 +1,31 @@
+require ("/struct/PolyHeightStruct.lua")
+
+local function isempty(s)
+    return s == nil or s == ''
+end
+
 function init()
-  message.setHandler("/polyheight", function(_, isLocal, args)
-    if not isLocal then return end
-    local enab,bool ,a, b = chat.parseArguments(args)
-    local enable, inverse, top, bottom = type(enab) == "boolean" and enab or false ,type(bool) == "boolean" and bool or false , tonumber(a) or 0, tonumber(b) or 0
-    if not enable then
-      status.clearPersistentEffects("poly_height")
-      return "Disabled polygon adjustment"
-    else
-      status.setStatusProperty("poly_height", {top = top, bottom = bottom, inverse = inverse})
-      status.clearPersistentEffects("poly_height")
-      status.setPersistentEffects("poly_height", {"poly_height"})
-      return string.format("Adjusted polygon top by %s, bottom by %s", top, bottom)
-    end
-  end)
+    local POLY_HEIGHT = "poly_height"
 
+    message.setHandler("/polyheight", function(_, isLocal, args)
+        if not isLocal then
+            return
+        end
+        if isempty(args) then
+            status.clearPersistentEffects(POLY_HEIGHT)
+            return "Polygon height disabled"
+        end
+        local bool, a, b = chat.parseArguments(args)
 
-  message.setHandler("/sosal?", function(_, isLocal, args)
-    if not isLocal then return end
-    mcontroller.clearControls()
-
-    return "Da"
-  end)
+        local newParams = PolyHeightStruct.new()
+        newParams:setTop(a)
+        newParams:setBottom(b)
+        newParams:setInverse(bool)
+        status.setStatusProperty(POLY_HEIGHT, newParams)
+        status.clearPersistentEffects(POLY_HEIGHT)
+        status.addPersistentEffect(POLY_HEIGHT, POLY_HEIGHT)
+        return string.format("Adjusted polygon top by %s, bottom by %s", params:getTop(), params:getBottom())
+    end)
 end
 
 

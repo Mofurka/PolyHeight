@@ -1,6 +1,5 @@
-local SHIFT = 0.125
-local inf, mmax, mmin = math.huge, math.max, math.min
-local BOTTOM_STEP = 0.2
+require ("/struct/PolyHeightStruct.lua")
+
 local blocksForUpdateCollision = {
     dirt = 1,
     rock12 = 2,
@@ -84,7 +83,7 @@ local blocksForUpdateCollision = {
     outpost = 1,
     outpostsupport = 1,
     outpostwall1 = 1,
-    grassyrock = 1,
+    grassyrock = 2,
     packeddirt = 1,
     plantblock = 1,
     plate = 1,
@@ -101,24 +100,77 @@ local blocksForUpdateCollision = {
     rock04 = 2,
     deadcore = 2,
     pressurisedgirder = 1,
-    cloudblock = 3
+    cheapwallpaper = 1,
+    clay = 1,
+    cobblestone = 2,
+    cobblestonebrick = 1,
+    coconutblock = 1,
+    composite01 = 1,
+    copperblock = 2,
+    copperroofing = 1,
+    corruptdirt = 1,
+    crosshatch = 1,
+    crystallblock = 2,
+    darksmoothstone = 1,
+    darkwood = 1,
+    dermisblock = 2,
+    direstone = 2,
+    drydirt = 1,
+    drysand = 1,
+    fadedblocks = 1,
+    frozendirt = 2,
+    frozenwater = 2,
+    fullwood1 = 1,
+    geodeblock = 1,
+    geodestone = 1,
+    glass = 1,
+    goldblock = 1,
+    hazard = 1,
+    heavyironbars = 2,
+    homewalls1 = 1,
+    ice = 2,
+    iceblock = 1,
+    ironblock = 1,
+    jellyblock = 1,
+    junk = 1,
+    junktech = 1,
+    lightmetal = 1,
+    limestone = 2,
+    ornatewall = 1,
+    ornatetiles = 1,
+    ornateroofing = 3,
+    obsidian = 2,
+    neonblock = 1,
+    mud = 1,
+    mossypackeddirt = 1,
+    moonstone = 1,
+    moonrock = 2,
+    moondust = 1,
+    mirror = 1,
+    meteoriterock = 1,
+    metallic = 1,
+    mediummetal = 1,
+    magmarock = 2,
+    cloudblock = 1
 }
 
--- флаги и переменные состояния
+local SHIFT = 0.125
+local inf, mmax, mmin = math.huge, math.max, math.min
+local BOTTOM_STEP = 0.2
+
 local invertSign = false
-local top, bottom = 0, 0     -- текущие параметры warp
-local targetBottom = 0        -- к какому bottom мы стремимся
-local lastBlockName = nil      -- предыдущий блок под ногами
+local top, bottom, targetBottom = 0, 0, 0
+local lastBlockName
+local firstInit = true
 
--- исходные полигоны из baseParameters()
 local baseStandingPoly, baseCrouchingPoly
--- локальная Y-координата низа стоячего хитбокса
 local standingMinY
-
--- параметры, которые отдадим в mcontroller.controlParameters()
 local params = {}
 
--- Функция warp: сдвигает вершины полигонов вверх/вниз
+local function sign(x)
+    return x > 0 and 1 or x < 0 and -1 or 0
+end
+
 local function warp(poly)
     local highest, lowest = -inf, inf
     for i = 1, #poly do
@@ -141,43 +193,42 @@ local function warp(poly)
     return out
 end
 
--- Пересчёт standingPoly и crouchingPoly
 local function recalcParams()
     params.standingPoly = warp(baseStandingPoly)
     params.crouchingPoly = warp(baseCrouchingPoly)
-end
-
--- Простая функция знака
-local function sign(x)
-    return x > 0 and 1 or x < 0 and -1 or 0
+    standingMinY = mcontroller.boundBox()[2]
 end
 
 function init()
     local cfg = status.statusProperty("poly_height") or {}
+
     invertSign = cfg.inverse == true
     top = tonumber(cfg.top) or top
-    bottom = tonumber(cfg.bottom) or bottom
-    targetBottom = bottom
 
-    -- Берём неизменяемые полигоны из движка
+    local cfgBottom = tonumber(cfg.bottom) or bottom
+    if firstInit then
+        bottom = 0
+        targetBottom = cfgBottom
+        firstInit = false
+    else
+        bottom = cfgBottom
+        targetBottom = cfgBottom
+    end
+
     local bp = mcontroller.baseParameters()
     baseStandingPoly = bp.standingPoly
     baseCrouchingPoly = bp.crouchingPoly
 
-    -- Один раз вычисляем нижнюю Y-координату boundBox
-    standingMinY = mcontroller.boundBox()[2]
-
     recalcParams()
     script.setUpdateDelta(1)
+
 end
 
 function update()
     local pos = mcontroller.position()
-    -- точка прямо под ногами в мире
     local underY = pos[2] + standingMinY - 0.5
     local currentBlock = world.material({ pos[1], underY }, "foreground")
 
-    -- при смене блока корректируем целевой bottom
     if currentBlock ~= lastBlockName then
         if lastBlockName and blocksForUpdateCollision[lastBlockName] then
             local d = blocksForUpdateCollision[lastBlockName] * (invertSign and -1 or 1)
@@ -190,7 +241,6 @@ function update()
         lastBlockName = currentBlock
     end
 
-    -- плавно приближаем actual bottom к targetBottom
     if bottom ~= targetBottom then
         local diff = targetBottom - bottom
         local step = mmin(math.abs(diff), BOTTOM_STEP)
@@ -198,6 +248,5 @@ function update()
         recalcParams()
     end
 
-    -- отдаём обновлённые полигоны движку
     mcontroller.controlParameters(params)
 end
