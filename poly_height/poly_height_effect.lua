@@ -30,6 +30,14 @@ local standingMinY
 local function sign(x) return x>0 and 1 or x<0 and -1 or 0 end
 
 
+local function findMinimumY(poly)
+    local m = inf
+    for _, v in ipairs(poly) do
+        if v[2] < m then m = v[2] end
+    end
+    return m
+end
+
 local function warp(poly)
     local scale = cfg:getScaleEnabled() and cfg:getPlayerHeight()/180 or 1
 
@@ -58,8 +66,7 @@ end
 local function recalcParams()
     params.standingPoly  = warp(baseStandingPoly)
     params.crouchingPoly = warp(baseCrouchingPoly)
-
-    standingMinY = mcontroller.boundBox()[2]
+    standingMinY = findMinimumY(params.standingPoly)
 end
 
 function init()
@@ -87,7 +94,7 @@ function update(dt)
     local pos    = mcontroller.position()
     local underY = pos[2] + standingMinY - 0.5
     local blk    = world.material({ pos[1], underY }, "foreground")
-
+    world.debugPoly({ { math.floor(pos[1]), math.floor(underY) }, { math.ceil(pos[1]), math.floor(underY) }, { math.ceil(pos[1]), math.ceil(underY) }, { math.floor(pos[1]), math.ceil(underY) } }, "yellow")
     if blk ~= lastBlockName then
         if lastBlockName and blocks[lastBlockName] then
             local d = blocks[lastBlockName] * (invertSign and -1 or 1)

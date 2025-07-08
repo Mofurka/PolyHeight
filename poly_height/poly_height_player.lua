@@ -12,25 +12,21 @@ function init()
     local params = PolyHeightStruct.newFromData(status.statusProperty(POLY_SETTINGS))
 
     local function reapplyAll()
+        status.clearPersistentEffects(POLY_HEIGHT)
+        status.clearPersistentEffects(POLY_SCALE)
         if params:getHeightEnabled() then
-            status.clearPersistentEffects(POLY_HEIGHT)
             status.setPersistentEffects(POLY_HEIGHT, { POLY_HEIGHT })
-        end
-        if params:getScaleEnabled() then
-            status.clearPersistentEffects(POLY_SCALE)
-            status.setPersistentEffects(POLY_SCALE, { POLY_SCALE })
+            if params:getScaleEnabled() then
+                status.setPersistentEffects(POLY_SCALE, { POLY_SCALE })
+            end
         end
     end
 
-    local function clearAll()
-        status.clearPersistentEffects(POLY_HEIGHT)
-        status.clearPersistentEffects(POLY_SCALE)
-    end
 
     message.setHandler("/polyheight", localHandler(function(args)
         if isEmpty(args) then
             params:setHeightEnabled(false)
-            clearAll()
+            reapplyAll()
             return "Polygon height disabled"
         end
         local bool, a, b = chat.parseArguments(args)
@@ -48,7 +44,6 @@ function init()
         if isEmpty(args) then
             params:setScaleEnabled(false)
             status.setStatusProperty(POLY_SETTINGS, params)
-            clearAll()
             reapplyAll()
             return "Polygon scale disabled"
         end
@@ -62,7 +57,7 @@ function init()
         elseif params:getHeightEnabled() and params:getPlayerHeight() == 0 then
             return string.format("Can't adjust player height to %s", params:getPlayerHeight())
         else
-            return string.format("Polygon height disabled. Can't adjust player height to %s", params:getPlayerHeight())
+            return string.format("Polygon height disabled. Can't adjust player height to %s\n Use \"/polyheight true\" to enable", params:getPlayerHeight())
         end
     end))
 
