@@ -1,0 +1,4 @@
+{
+  "name" : "player_speed",
+  "scripts" : ["player_speed_effect.lua"]
+}

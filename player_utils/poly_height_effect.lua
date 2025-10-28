@@ -1,5 +1,5 @@
 require("/struct/PolyHeightStruct.lua")
-require("/poly_height/blocks.lua")
+require("/player_utils/blocks.lua")
 
 local cfg
 
@@ -87,6 +87,7 @@ function init()
     baseCrouchingPoly = bp.crouchingPoly
 
     recalcParams()
+    mcontroller.setAutoClearControls(false)
     script.setUpdateDelta(1)
 end
 
@@ -94,7 +95,8 @@ function update(dt)
     local pos    = mcontroller.position()
     local underY = pos[2] + standingMinY - 0.5
     local blk    = world.material({ pos[1], underY }, "foreground")
-    world.debugPoly({ { math.floor(pos[1]), math.floor(underY) }, { math.ceil(pos[1]), math.floor(underY) }, { math.ceil(pos[1]), math.ceil(underY) }, { math.floor(pos[1]), math.ceil(underY) } }, "yellow")
+    local debugPos = { math.floor(pos[1]), math.floor(underY) }
+    world.debugPoly({ debugPos , {debugPos[1] + 1, debugPos[2]}, {debugPos[1] + 1, debugPos[2] + 1}, { debugPos[1], debugPos[2] + 1} }, "yellow")
     if blk ~= lastBlockName then
         if lastBlockName and blocks[lastBlockName] then
             local d = blocks[lastBlockName] * (invertSign and -1 or 1)
@@ -114,4 +116,8 @@ function update(dt)
         recalcParams()
     end
     mcontroller.controlParameters(params)
+end
+
+function uninit()
+    mcontroller.setAutoClearControls(true)
 end
