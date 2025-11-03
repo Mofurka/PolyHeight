@@ -67,6 +67,7 @@ local function recalcParams()
     params.standingPoly  = warp(baseStandingPoly)
     params.crouchingPoly = warp(baseCrouchingPoly)
     standingMinY = findMinimumY(params.standingPoly)
+    mcontroller.controlParameters(params)
 end
 
 function init()
@@ -86,12 +87,12 @@ function init()
     baseStandingPoly  = bp.standingPoly
     baseCrouchingPoly = bp.crouchingPoly
 
-    recalcParams()
     mcontroller.setAutoClearControls(false)
+    recalcParams()
     script.setUpdateDelta(1)
 end
 
-function update(dt)
+function update(_)
     local pos    = mcontroller.position()
     local underY = pos[2] + standingMinY - 0.5
     local blk    = world.material({ pos[1], underY }, "foreground")
@@ -115,7 +116,6 @@ function update(dt)
         blockBottom = blockBottom + sign(diff)*step
         recalcParams()
     end
-    mcontroller.controlParameters(params)
 end
 
 function uninit()

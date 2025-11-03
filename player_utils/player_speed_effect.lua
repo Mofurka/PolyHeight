@@ -9,14 +9,14 @@ function init()
         walkSpeed = cfg:getWalkSpeed(),
         runSpeed = cfg:getRunSpeed()
     }
-
+    mcontroller.setAutoClearControls(false)
+    mcontroller.controlParameters(params)
 end
 
 function update(dt)
-    mcontroller.controlParameters(params)
     sb.setLogMap("Player Speed: ", "Walk: %s, Run: %s", params.walkSpeed, params.runSpeed)
 end
 
 function uninit()
-
+    mcontroller.setAutoClearControls(true)
 end

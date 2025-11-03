@@ -1,0 +1,13 @@
+[
+  {
+    "op": "add",
+    "path": "/custom/-",
+    "value": {
+      "command": "/polyheight",
+      "description": "commands.custom.polyheight",
+      "subcommands": [
+        "help"
+      ]
+    }
+  }
+]

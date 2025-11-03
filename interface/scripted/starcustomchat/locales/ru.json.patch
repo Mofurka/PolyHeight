@@ -1,0 +1,7 @@
+[
+  {
+    "op": "add",
+    "path": "/commands.custom.polyheight",
+    "value": "Управление высотой персонажа PolyHeight."
+  }
+]
