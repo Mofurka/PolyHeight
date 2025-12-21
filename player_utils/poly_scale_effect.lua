@@ -1,10 +1,12 @@
 require("/struct/PolyHeightStruct.lua")
 require("/scripts/vec2.lua")
+require("/player_utils/constants/player_utils_constants.lua")
 
 function init()
-    cfg = PolyHeightStruct.newFromData(status.statusProperty("poly_settings"))
+    cfg = PolyHeightStruct.newFromData(status.statusProperty(POLY_SETTINGS))
     local scale = (cfg:getPlayerHeight() / 180)
-    effect.setParentDirectives("?scalenearest=" .. scale)
+    effect.setParentDirectives("?scalenearest=" .. scale )
+    -- .. ";?replace;68658a=765a8a;a49dae=ac98ae;d7cada=dac5d3;"
 end
 
 function update(dt)

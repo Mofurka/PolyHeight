@@ -2,56 +2,70 @@
 PlayerSpeedStruct = {}
 PlayerSpeedStruct.__index = PlayerSpeedStruct
 
-function PlayerSpeedStruct.new(walkSpeed, runSpeed)
-    return setmetatable({
-        walkSpeed = (type(walkSpeed) == 'number') and walkSpeed or 8,
-        runSpeed = (type(runSpeed) == 'number') and runSpeed or 14,
-    }, PlayerSpeedStruct)
-end
-
-function PlayerSpeedStruct.newFromData(d)
-    if type(d) == "table" then
-        return PlayerSpeedStruct.new(d.walkSpeed, d.runSpeed)
-    else
+function PlayerSpeedStruct.newFromData(data)
+    if data == nil then
         return PlayerSpeedStruct.new()
     end
-end
-
-function PlayerSpeedStruct:merge(d)
-    if d.walkSpeed ~= nil then
-        local v = tonumber(d.walkSpeed)
-        if v then
-            self.walkSpeed = v
+    local var = PlayerSpeedStruct.new()
+    if data.walkSpeed ~= nil then
+        local ws = tonumber(data.walkSpeed)
+        if ws then
+            var:setWalkSpeed(ws)
         end
     end
-    if d.runSpeed ~= nil then
-        local v = tonumber(d.runSpeed)
-        if v then
-            self.runSpeed = v
+    if data.runSpeed ~= nil then
+        local rs = tonumber(data.runSpeed)
+        if rs then
+            var:setRunSpeed(rs)
         end
     end
-end
-
-function PlayerSpeedStruct:getWalkSpeed()
-    return tonumber(self.walkSpeed) or 8
-end
-
-function PlayerSpeedStruct:setWalkSpeed(val)
-    local v = tonumber(val)
-    if v then
-        self.walkSpeed = v
+    if data.firstTime ~= nil then
+        local ft = tonumber(data.firstTime)
+        if ft then
+            var:setFirstInit(ft)
+        end
     end
+    return var
 end
 
-function PlayerSpeedStruct:getRunSpeed()
-    return tonumber(self.runSpeed) or 14
-end
+function PlayerSpeedStruct.new(walkSpeed, runSpeed, firstTime)
+    local instance = setmetatable({
+        _walkSpeed = walkSpeed or 8,
+        _runSpeed = runSpeed or 14,
+        _firstTime = firstTime or 1
+    }, PlayerSpeedStruct)
 
-function PlayerSpeedStruct:setRunSpeed(val)
-    local v = tonumber(val)
-    if v then
-        self.runSpeed = v
+    function instance:getWalkSpeed()
+        return instance._walkSpeed
     end
-end
 
-return PlayerSpeedStruct
+    function instance:setWalkSpeed(value)
+        instance._walkSpeed = value
+    end
+
+    function instance:getRunSpeed()
+        return instance._runSpeed
+    end
+
+    function instance:setRunSpeed(value)
+        instance._runSpeed = value
+    end
+
+    function instance:isFirstInit()
+        return instance._firstTime
+    end
+
+    function instance:setFirstInit(value)
+        instance._firstTime = value
+    end
+
+    function instance:toJSON()
+        return {
+            walkSpeed = instance._walkSpeed,
+            runSpeed = instance._runSpeed,
+            firstInit = instance._firstTime,
+        }
+    end
+
+    return instance
+end

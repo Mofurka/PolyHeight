@@ -1,13 +1,30 @@
 [
   {
     "op": "add",
-    "path": "/custom/-",
-    "value": {
-      "command": "/polyheight",
-      "description": "commands.custom.polyheight",
-      "subcommands": [
-        "help"
-      ]
-    }
+    "path": "/polyheight",
+    "value": [
+      {
+        "command": "/polyheight",
+        "description": "commands.custom.polyheight"
+      },
+      {
+        "command": "/polyscale",
+        "description": "commands.custom.polyscale"
+      },
+      {
+        "command": "/playerspeed",
+        "description": "commands.custom.playerspeed",
+        "subcommands": [
+          {
+            "command" : "help",
+            "description": "commands.custom.playerspeed.help"
+          },
+          {
+            "command" : "get",
+            "description": "Get current player speed multiplier."
+          }
+        ]
+      }
+    ]
   }
 ]

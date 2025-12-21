@@ -1,7 +1,10 @@
 require("/struct/PolyHeightStruct.lua")
 require("/struct/PlayerSpeedStruct.lua")
+require("/struct/MovementControllsStruct.lua")
 
+require("/scripts/doubleTap.lua")
 require("/scripts/messageutil.lua")
+require("/player_utils/constants/player_utils_constants.lua")
 
 local function isEmpty(s)
     return s == nil or s == ''
@@ -14,34 +17,44 @@ function init()
         sb.logError("OpenSB not found! https://github.com/OpenStarbound/OpenStarbound")
     end
 
-    -- #region constants
-
-    local POLY_SETTINGS = "poly_settings"
-    local POLY_SCALE = "poly_scale"
-    local POLY_HEIGHT = "poly_height"
-
-    local SPEED_SETTINGS = "player_speed_settings"
-    local PLAYER_SPEED = "player_speed"
-
-    -- #endregion
 
     -- #region config
-
-    local polyParams = PolyHeightStruct.newFromData(status.statusProperty(POLY_SETTINGS))
-    local speedParams = PlayerSpeedStruct.newFromData(status.statusProperty(SPEED_SETTINGS))
-
+    polyParams = PolyHeightStruct.newFromData(status.statusProperty(POLY_SETTINGS))
+    speedParams = PlayerSpeedStruct.newFromData(status.statusProperty(SPEED_SETTINGS))
+    cmc = MovementControllsStruct.newFromData(status.statusProperty(CMC_SETTINGS))
     -- #endregion
+
+
 
     local function reapplyAll()
         status.clearPersistentEffects(POLY_HEIGHT)
         status.clearPersistentEffects(POLY_SCALE)
+        status.clearPersistentEffects(PLAYER_SPEED)
         if polyParams:getHeightEnabled() then
             status.setPersistentEffects(POLY_HEIGHT, { POLY_HEIGHT })
-            if polyParams:getScaleEnabled() then
-                status.setPersistentEffects(POLY_SCALE, { POLY_SCALE })
-            end
+        end
+        if polyParams:getScaleEnabled() then
+            status.setPersistentEffects(POLY_SCALE, { POLY_SCALE })
+        end
+        if speedParams:getWalkSpeed() ~= 0 and speedParams:getRunSpeed() ~= 0 then
+            status.setPersistentEffects(PLAYER_SPEED, { PLAYER_SPEED })
         end
     end
+
+    local function applySettings(name, settings)
+        status.setStatusProperty(name, settings)
+    end
+
+
+    -- #region init first time run
+    if speedParams:isFirstInit() == 1 then
+        speedParams:setFirstInit(0)
+        speedParams:setRunSpeed(10)
+        speedParams:setWalkSpeed(4.2) -- Оптимальная скорость, видно что нога действительно словно наступает и двигает персонажа, а не скользит
+        applySettings(SPEED_SETTINGS, speedParams:toJSON())
+        reapplyAll()
+    end
+    -- #endregion
 
     message.setHandler("/polyheight", localHandler(function(args)
         if isEmpty(args) then
@@ -55,7 +68,7 @@ function init()
         polyParams:setTop(a)
         polyParams:setBottom(b)
         polyParams:setInverse(bool)
-        status.setStatusProperty(POLY_SETTINGS, polyParams)
+        applySettings(POLY_SETTINGS, polyParams)
         reapplyAll()
         return string.format("Adjusted polygon top by %s, bottom by %s", polyParams:getTop(), polyParams:getBottom())
     end))
@@ -63,15 +76,15 @@ function init()
     message.setHandler("/polyscale", localHandler(function(args)
         if isEmpty(args) then
             polyParams:setScaleEnabled(false)
-            status.setStatusProperty(POLY_SETTINGS, polyParams)
+            applySettings(POLY_SETTINGS, polyParams)
             reapplyAll()
             return "Polygon scale disabled"
         end
         local player_height = chat.parseArguments(args)
         polyParams:setPlayerHeight(player_height)
-        if polyParams:getHeightEnabled() and polyParams:getPlayerHeight() ~= 0 then
+        if polyParams:getPlayerHeight() ~= 0 then
             polyParams:setScaleEnabled(true)
-            status.setStatusProperty(POLY_SETTINGS, polyParams)
+            applySettings(POLY_SETTINGS, polyParams)
             reapplyAll()
             return string.format("Adjusted player height to %s", polyParams:getPlayerHeight())
         elseif polyParams:getHeightEnabled() and polyParams:getPlayerHeight() == 0 then
@@ -83,60 +96,78 @@ function init()
 
     message.setHandler("/playerspeed", localHandler(function(args)
         if isEmpty(args) then
-            status.setStatusProperty(SPEED_SETTINGS, speedParams)
+            applySettings(SPEED_SETTINGS, speedParams)
             status.clearPersistentEffects(PLAYER_SPEED)
             return "Player speed settings reset to defaults"
         end
         local a, b = chat.parseArguments(args)
-        if type(a) == "string" then 
-        if a == "help" then
-            return "Usage: /playerspeed <walk_speed> <run_speed>\n" ..
-                    "Example: /playerspeed 1 2\n" ..
-                    "Sets the player's walk speed to 1.0 and run speed to 2.0"
+        if type(a) == "string" then
+            if a == "help" then
+                return "Usage: /playerspeed <walk_speed> <run_speed>\n" ..
+                        "Example: /playerspeed 1 2\n" ..
+                        "Sets the player's walk speed to 1.0 and run speed to 2.0"
+            end
+            if a == "get" then
+                return string.format("Current player speed settings: walk: %s, run: %s", speedParams:getWalkSpeed(), speedParams:getRunSpeed())
+            end
         end
-        if a == "get" then
-            return string.format("Current player speed settings: walk: %s, run: %s", speedParams:getWalkSpeed(), speedParams:getRunSpeed())
-        end
-        end
-
 
         speedParams:setWalkSpeed(a)
         speedParams:setRunSpeed(b)
-
-        status.setStatusProperty(SPEED_SETTINGS, speedParams)
+        speedParams:setFirstInit(false)
+        applySettings(SPEED_SETTINGS, speedParams:toJSON())
         status.clearPersistentEffects(PLAYER_SPEED)
         status.setPersistentEffects(PLAYER_SPEED, { PLAYER_SPEED })
         return string.format("Player speed set to walk: %s, run: %s", speedParams:getWalkSpeed(), speedParams:getRunSpeed())
     end))
 
 
+
+    message.setHandler("/invertWalking", localHandler(function()
+        if cmc:isEnabled() then
+            cmc:setEnabled(false)
+            applySettings(CMC_SETTINGS, cmc:toJSON())
+        else
+            cmc:setEnabled(true)
+            applySettings(CMC_SETTINGS, cmc:toJSON())
+        end
+        return string.format("Custom Movement Controlls %s", cmc:isEnabled() and "enabled" or "disabled")
+    end))
+
+    self.controlCrouch = false
+    self.doubleTap = DoubleTap:new({ "S" }, 0.25, function(key)
+        if key == "S" then
+            if self.controlCrouch then
+                self.controlCrouch = false
+            else
+                self.controlCrouch = true
+            end
+        end
+    end)
+
+
+
+end
+
+local function controlMove(a, d, w, s, run)
+    local moveDir = (a and -1 or 0) + (d and 1 or 0)
+    if moveDir ~= 0 then
+        mcontroller.controlMove(moveDir, run)
+    end
+
+    if s then
+        mcontroller.controlCrouch()
+    end
 end
 
 function update(dt)
-    if input.keyDown("F2") then
-        imguiEnabled = not imguiEnabled
+    self.doubleTap:update(dt)
+    if cmc:isEnabled() then
+        controlMove(input.key("A"), input.key("D"), input.key("W"), input.key("S") or self.controlCrouch, input.key("LShift") or input.key("RShift"))
     end
-    if imguiEnabled then
-        imGuiUpdate(dt)
-    end
-
 end
 
-function imGuiUpdate(dt)
-    imgui.Begin("Test", true, imgui.constant.WindowFlags.ShowBorders)
-    imgui.Separator()
-    if imgui.BeginListBox("Nearby Players") then
-        for i, v in pairs(world.players()) do
-            if v ~= player.id() then
-            local pos = world.entityPosition(v)
-            imgui.Text(string.format("%s '%s' at [%s, %s]",
-                    v, sb.stripEscapeCodes(world.entityName(v) or "Unnamed"),
-                    math.floor(pos[1] + .5), math.floor(pos[2] + .5))
-            )
-        end
-        end
-        imgui.EndListBox()
-    end
-    imgui.End()
+function uninit()
+
 end
 

@@ -2,6 +2,21 @@
   {
     "op": "add",
     "path": "/commands.custom.polyheight",
-    "value": "Управление высотой персонажа PolyHeight."
+    "value": "Управление высотой полигона персонажа."
+  },
+  {
+    "op": "add",
+    "path": "/commands.custom.polyscale",
+    "value": "Управление масштабом и высотой персонажа."
+  },
+  {
+    "op": "add",
+    "path": "/commands.custom.playerspeed",
+    "value": "Управление скоростью передвижения игрока."
+  },
+  {
+    "op": "add",
+    "path": "/commands.custom.playerspeed.help",
+    "value": "Показать справочную информацию по команде /playerspeed."
   }
 ]

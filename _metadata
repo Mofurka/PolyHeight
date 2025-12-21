@@ -1,6 +1,8 @@
 {
-  "author" : "Kae",
-  "description" : "Allows pants to offset the hitbox with an offsets {top = 0, bottom = 0} parameter",
-  "friendlyName" : "Poly Height",
-  "name" : "PolyHeight"
+  "author": "D.",
+  "description": "Allows pants to offset the hitbox with an offsets {top = 0, bottom = 0} parameter",
+  "friendlyName": "Player Utils",
+  "name": "PlayerUtils",
+  "version": "1.0.1",
+  "priority": 1000
 }

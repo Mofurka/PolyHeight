@@ -1,2 +1,7 @@
-[{"op": "add", "path": "/genericScriptContexts/PlayerUtilsPGS", "value": "/player_utils/player_utils_pgs.lua"},
-{"op": "add", "path": "/genericScriptContexts/PlayerWalkingControllerPgs", "value": "/player_utils/player_walking_controller_pgs.lua"}]
+[
+  {
+    "op": "add",
+    "path": "/genericScriptContexts/PlayerUtilsPGS",
+    "value": "/player_utils/player_utils_pgs.lua"
+  }
+]

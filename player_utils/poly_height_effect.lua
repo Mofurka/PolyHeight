@@ -1,5 +1,6 @@
 require("/struct/PolyHeightStruct.lua")
 require("/player_utils/blocks.lua")
+require("/player_utils/constants/player_utils_constants.lua")
 
 local cfg
 
@@ -71,8 +72,7 @@ local function recalcParams()
 end
 
 function init()
-    cfg = PolyHeightStruct.newFromData(status.statusProperty("poly_settings"))
-
+    cfg = PolyHeightStruct.newFromData(status.statusProperty(POLY_SETTINGS))
     invertSign  = cfg:getInverse()
     top         = cfg:getTop()
     baseBottom  = cfg:getBottom()
