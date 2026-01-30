@@ -47,10 +47,10 @@ function init()
 
 
     -- #region init first time run
-    if speedParams:isFirstInit() == 1 then
-        speedParams:setFirstInit(0)
+    if speedParams:isFirstInit() ~= 12 then
+        speedParams:setFirstInit(12)
         speedParams:setRunSpeed(10)
-        speedParams:setWalkSpeed(4.2) -- Оптимальная скорость, видно что нога действительно словно наступает и двигает персонажа, а не скользит
+        speedParams:setWalkSpeed(5) -- Оптимальная скорость, видно что нога действительно словно наступает и двигает персонажа, а не скользит
         applySettings(SPEED_SETTINGS, speedParams:toJSON())
         reapplyAll()
     end
@@ -165,6 +165,10 @@ function update(dt)
     if cmc:isEnabled() then
         controlMove(input.key("A"), input.key("D"), input.key("W"), input.key("S") or self.controlCrouch, input.key("LShift") or input.key("RShift"))
     end
+    if input.keyDown("F5") then
+        chat.command("/hotreload")
+    end
+
 end
 
 function uninit()
