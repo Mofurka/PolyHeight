@@ -11,6 +11,7 @@ local function isEmpty(s)
 end
 
 function init()
+
     isOsb = root.assetOrigin and root.assetOrigin("/opensb/coconut.png")
     if not isOsb then
         script.setUpdateDelta(0)
@@ -132,6 +133,20 @@ function init()
             applySettings(CMC_SETTINGS, cmc:toJSON())
         end
         return string.format("Custom Movement Controlls %s", cmc:isEnabled() and "enabled" or "disabled")
+    end))
+
+
+
+    message.setHandler("/footstepSound", localHandler(function(args)
+        local bool = status.statusProperty(SOUND_CONTROLLER_EFFECT, false)
+        status.setStatusProperty(SOUND_CONTROLLER_EFFECT, not bool)
+        local soundEffect = not bool and "enabled" or "disabled"
+        if bool then
+            status.clearPersistentEffects(SOUND_CONTROLLER_EFFECT)
+        else
+            status.setPersistentEffects(SOUND_CONTROLLER_EFFECT, { SOUND_CONTROLLER_EFFECT })
+        end
+        return string.format("Footstep sound effect set to %s", soundEffect)
     end))
 
     self.controlCrouch = false

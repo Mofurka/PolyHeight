@@ -17,3 +17,7 @@ SPEED_SETTINGS = "player_speed_settings"
 -- #region Custom Movement Controller constants
 CMC_SETTINGS = "custom_movement_controlls_settings"
 -- #endregion
+
+-- #region Sound controller constants
+SOUND_CONTROLLER_EFFECT = "timefreeze"
+-- #endregion
