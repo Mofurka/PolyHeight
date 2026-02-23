@@ -1,0 +1,17 @@
+{
+  "player_utils_hotkeys": {
+    "name": "^#ff80ce;Player Utilities Hotkeys",
+    "bannerName": "Player Utilities",
+    "binds": {
+      "lock_motion": {
+        "default": [
+          {
+            "type": "key",
+            "value": "`"
+          }
+        ],
+        "name": "Закрепить движение"
+      }
+    }
+  }
+}

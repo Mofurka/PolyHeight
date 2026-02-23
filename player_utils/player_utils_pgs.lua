@@ -23,8 +23,7 @@ function init()
     speedParams = PlayerSpeedStruct.newFromData(status.statusProperty(SPEED_SETTINGS))
     cmc = MovementControllsStruct.newFromData(status.statusProperty(CMC_SETTINGS))
     -- #endregion
-
-
+    self.lockMotion = 0
 
     local function reapplyAll()
         status.clearPersistentEffects(POLY_HEIGHT)
@@ -47,10 +46,10 @@ function init()
 
 
     -- #region init first time run
-    if speedParams:isFirstInit() ~= 12 then
-        speedParams:setFirstInit(12)
+    if speedParams:isFirstInit() ~= 13 then
+        speedParams:setFirstInit(13)
         speedParams:setRunSpeed(10)
-        speedParams:setWalkSpeed(5) -- Оптимальная скорость, видно что нога действительно словно наступает и двигает персонажа, а не скользит
+        speedParams:setWalkSpeed(6)
         applySettings(SPEED_SETTINGS, speedParams:toJSON())
         reapplyAll()
     end
@@ -94,7 +93,7 @@ function init()
         end
     end))
 
-    message.setHandler("/playerspeed", localHandler(function(args)
+    message.setHandler("/playerspeeds", localHandler(function(args)
         if isEmpty(args) then
             applySettings(SPEED_SETTINGS, speedParams)
             status.clearPersistentEffects(PLAYER_SPEED)
@@ -121,8 +120,6 @@ function init()
         return string.format("Player speed set to walk: %s, run: %s", speedParams:getWalkSpeed(), speedParams:getRunSpeed())
     end))
 
-
-
     message.setHandler("/invertWalking", localHandler(function()
         if cmc:isEnabled() then
             cmc:setEnabled(false)
@@ -146,19 +143,36 @@ function init()
     end)
 
 
-
 end
 
 local function controlMove(a, d, w, s, run)
     local moveDir = (a and -1 or 0) + (d and 1 or 0)
-    if moveDir ~= 0 then
-        mcontroller.controlMove(moveDir, run)
+
+    local hotkeyPressed = input.bindDown("player_utils_hotkeys", "lock_motion")
+    if hotkeyPressed and not self.hotkeyWasPressed then
+        if self.lockMotion == 0 then
+            self.lockMotion = moveDir
+        else
+            self.lockMotion = 0
+        end
+    end
+    self.hotkeyWasPressed = hotkeyPressed
+
+    if self.lockMotion ~= 0 and moveDir ~= 0 and moveDir ~= self.lockMotion then
+        self.lockMotion = 0
+    end
+
+    local finalMoveDir = self.lockMotion ~= 0 and self.lockMotion or moveDir
+
+    if finalMoveDir ~= 0 then
+        mcontroller.controlMove(finalMoveDir, run)
     end
 
     if s then
         mcontroller.controlCrouch()
     end
 end
+
 
 function update(dt)
     self.doubleTap:update(dt)

@@ -3,6 +3,6 @@
   "description": "Allows pants to offset the hitbox with an offsets {top = 0, bottom = 0} parameter",
   "friendlyName": "Player Utils",
   "name": "PlayerUtils",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "priority": 1000
 }
